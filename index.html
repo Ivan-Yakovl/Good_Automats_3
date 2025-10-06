@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L-системы: Генератор фракталов и моделей роста растений</title>
+    
+    <!-- Подключение стилей -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Подключение Three.js для 3D рендеринга -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls для управления 3D камерой -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <!-- Основной контейнер приложения -->
+    <div class="app-container">
+        <!-- Заголовок приложения -->
+        <header class="app-header">
+            <h1>L-системы: Генератор фракталов</h1>
+            <div class="theme-toggle">
+                <button id="themeToggle" class="theme-btn">🌙 Тёмная тема</button>
+            </div>
+        </header>
+
+        <!-- Основная область содержимого -->
+        <main class="main-content">
+            <!-- Область визуализации -->
+            <section class="visualization-section">
+                <!-- Вкладки для переключения между 2D и 3D режимами -->
+                <div class="visualization-tabs">
+                    <button class="tab-button active" data-tab="2d">2D Визуализация</button>
+                    <button class="tab-button" data-tab="3d">3D Визуализация</button>
+                </div>
+                
+                <!-- Контейнеры для визуализации -->
+                <div class="visualization-container">
+                    <!-- 2D Canvas -->
+                    <canvas id="canvas2d" class="visualization-canvas active" width="800" height="600">
+                        Ваш браузер не поддерживает элемент canvas.
+                    </canvas>
+                    
+                    <!-- 3D Контейнер -->
+                    <div id="container3d" class="visualization-canvas" style="display: none;">
+                        <div class="loading-message">
+                            Загрузка 3D визуализации...
+                        </div>
+                    </div>
+
+                    <!-- Скрытый дисплей ошибок -->
+                    <div id="errorDisplay" class="error-display" style="display: none;"></div>
+                </div>
+            </section>
+
+            <!-- Панель управления -->
+            <section class="control-panel">
+                <div class="panel-section">
+                    <h3>⚙️ Настройки системы</h3>
+                    
+                    <div class="input-group">
+                        <label for="axiomInput">Аксиома:</label>
+                        <input type="text" id="axiomInput" value="F" placeholder="Начальная строка">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rulesInput">Правила:</label>
+                        <textarea id="rulesInput" placeholder="F->FF-[-F+F+F]&#10;X->F[+X]F[-X]+X">F->F+F--F+F</textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="angleInput">Угол поворота (°):</label>
+                        <input type="number" id="angleInput" value="60" min="0" max="180">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="iterationsInput">Итерации:</label>
+                        <input type="number" id="iterationsInput" value="4" min="1" max="15">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🎯 Предустановки</h3>
+                    <select id="presetSelect" class="preset-select">
+                        <option value="custom">Пользовательская</option>
+                        <option value="koch" selected>❄️ Снежинка Коха</option>
+                        <option value="plant">🌿 Ветка растения</option>
+                        <option value="dragon">🐉 Дракон Хартера-Хейтуэя</option>
+                        <option value="tree">🌳 Бинарное дерево</option>
+                        <option value="sierpinski">🔺 Треугольник Серпинского</option>
+                        <option value="bush">🌿 Куст</option>
+                        <option value="fractalTree">🎄 Фрактальное дерево</option>
+                        <option value="weed">🌱 Сорняк</option>
+                    </select>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🎛️ Управление анимацией</h3>
+                    
+                    <!-- Ползунок скорости -->
+                    <div class="speed-control">
+                        <label for="speedSlider">Скорость анимации:</label>
+                        <input type="range" id="speedSlider" class="speed-slider" 
+                               min="1" max="10" value="5">
+                        <div class="speed-labels">
+                            <span>Медленно</span>
+                            <span>Быстро</span>
+                        </div>
+                    </div>
+
+                    <!-- Счетчики -->
+                    <div class="counters">
+                        <div class="counter">
+                            <label>Текущий шаг:</label>
+                            <span id="stepCounter">0</span>
+                        </div>
+                        <div class="counter">
+                            <label>Время:</label>
+                            <span id="timerDisplay">0.0с</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🚀 Управление</h3>
+                    <div class="control-buttons">
+                        <button id="startBtn" class="btn btn-primary">▶️ Старт</button>
+                        <button id="stopBtn" class="btn btn-secondary">⏸️ Стоп</button>
+                        <button id="stepBtn" class="btn btn-outline">⏭️ Пошагово</button>
+                        <button id="resetBtn" class="btn btn-outline">🔄 Сброс</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Нижний колонтитул -->
+        <footer class="app-footer">
+            <div class="app-info">
+                <span>НИЯУ МИФИ - Курс "Автоматы"</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Загрузка модулей -->
+    <script src="js/core/LSystem.js"></script>
+    <script src="js/core/Parser.js"></script>
+    <script src="js/renderers/Renderer2D.js"></script>
+    <script src="js/renderers/Renderer3D.js"></script>
+    <script src="js/ui/ThemeManager.js"></script>
+    <script src="js/ui/ControlPanel.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
